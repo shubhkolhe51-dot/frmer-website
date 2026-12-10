@@ -475,7 +475,7 @@
           <div id="homeWeatherGraphicIconBox" class="bg-amber-100 text-amber-900 p-2.5 rounded-xl animate-sun">
             <span id="homeWeatherGraphicIcon" class="material-symbols-outlined text-[24px]" data-weight="fill">wb_sunny</span>
           </div>
-          <span class="text-[10px] bg-emerald-100 text-emerald-800 font-extrabold px-2.5 py-0.5 rounded-full">REAL-TIME</span>
+          <span id="homeWeatherBadge" class="text-[10px] bg-emerald-100 text-emerald-800 font-extrabold px-2.5 py-0.5 rounded-full">🟢 LIVE REAL-TIME</span>
         </div>
         <h3 class="font-extrabold text-on-surface text-sm sm:text-base mb-1">Live Micro-Weather (हवामान)</h3>
         <p id="homeWeatherLoc" class="text-xs text-on-surface-variant font-bold mb-3">Mungase, Malegaon, Nashik</p>
@@ -483,15 +483,15 @@
         <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant mb-3 flex justify-between items-center">
           <div>
             <span class="text-[10px] text-on-surface-variant font-bold block">TEMP</span>
-            <span id="homeWeatherTemp" class="text-lg font-extrabold text-primary">28.5°C</span>
+            <span id="homeWeatherTemp" class="text-lg font-extrabold text-primary">--°C</span>
           </div>
           <div class="text-right">
             <span class="text-[10px] text-on-surface-variant font-bold block">RAIN 4H</span>
-            <span id="homeWeatherRain" class="text-xs font-bold text-on-surface">0.0 mm</span>
+            <span id="homeWeatherRain" class="text-xs font-bold text-on-surface">-- mm</span>
           </div>
         </div>
         <p id="homeWeatherAdvisory" class="text-xs text-emerald-800 font-bold font-marathi-body bg-primary-fixed/40 p-2 rounded-lg">
-          फवारणीस अनुकूल वातावरण (Mungase)
+          रिअल-टाईम हवामान लोड होत आहे...
         </p>
       </div>
       
@@ -733,15 +733,21 @@
         </div>
         <div>
           <label class="text-xs font-bold text-on-surface-variant">3. Select Village / City (गाव किंवा शहर)</label>
-          <select id="userVillageSelect" class="w-full p-3 text-xs font-bold rounded-xl bg-surface border border-outline-variant">
+          <select id="userVillageSelect" onchange="fetchMicroWeather()" class="w-full p-3 text-xs font-bold rounded-xl bg-surface border border-outline-variant">
             <option value="">Select Taluka first</option>
           </select>
         </div>
       </div>
-      <button type="button" onclick="fetchMicroWeather()" class="w-full sm:w-auto bg-primary text-on-primary px-6 py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors shadow-sm">
-        <span class="material-symbols-outlined text-[18px]">cloud_sync</span>
-        Get Real-Time Weather (रिअल-टाईम हवामान पहा)
-      </button>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" onclick="fetchMicroWeather()" class="w-full sm:w-auto bg-primary text-on-primary px-6 py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors shadow-sm">
+          <span class="material-symbols-outlined text-[18px]">cloud_sync</span>
+          Get Real-Time Weather (रिअल-टाईम हवामान पहा)
+        </button>
+        <button type="button" onclick="fetchGpsWeather()" class="w-full sm:w-auto bg-tertiary text-on-tertiary px-5 py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 hover:bg-tertiary/90 transition-colors shadow-sm">
+          <span class="material-symbols-outlined text-[18px]">my_location</span>
+          Use Live GPS (माझे थेट ठिकाण)
+        </button>
+      </div>
     </div>
 
     <!-- WEATHER RESULT CARD WITH VISUAL GRAPHICS (SUN, CLOUDS, RAIN) -->
@@ -773,19 +779,19 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full md:w-auto text-center">
           <div class="bg-tertiary/20 p-2.5 rounded-xl border border-tertiary-fixed-dim/40 relative overflow-hidden">
             <span class="text-[10px] font-bold text-on-tertiary-fixed-variant block">LIVE TEMP (तापमान)</span>
-            <span id="valTemp" class="text-xl font-extrabold text-on-tertiary-fixed">28.5°C</span>
+            <span id="valTemp" class="text-xl font-extrabold text-on-tertiary-fixed">--°C</span>
           </div>
           <div class="bg-tertiary/20 p-2.5 rounded-xl border border-tertiary-fixed-dim/40">
             <span class="text-[10px] font-bold text-on-tertiary-fixed-variant block">HUMIDITY (आर्द्रता)</span>
-            <span id="valHumidity" class="text-base font-bold text-on-tertiary-fixed">64%</span>
+            <span id="valHumidity" class="text-base font-bold text-on-tertiary-fixed">--%</span>
           </div>
           <div class="bg-tertiary/20 p-2.5 rounded-xl border border-tertiary-fixed-dim/40">
             <span class="text-[10px] font-bold text-on-tertiary-fixed-variant block">RAIN 4H (पाऊस)</span>
-            <span id="valRain" class="text-base font-bold text-on-tertiary-fixed">0.0 mm</span>
+            <span id="valRain" class="text-base font-bold text-on-tertiary-fixed">-- mm</span>
           </div>
           <div class="bg-tertiary/20 p-2.5 rounded-xl border border-tertiary-fixed-dim/40">
             <span class="text-[10px] font-bold text-on-tertiary-fixed-variant block">WIND SPEED (वारा)</span>
-            <span id="valWind" class="text-base font-bold text-on-tertiary-fixed">12.0 km/h</span>
+            <span id="valWind" class="text-base font-bold text-on-tertiary-fixed">-- km/h</span>
           </div>
         </div>
 
@@ -2132,6 +2138,8 @@
     } catch(e) { console.error(e); }
   }
 
+  let activeGpsCoords = null;
+
   async function loadUserLocationDropdowns() {
     try {
       const res = await fetch(`${API_BASE}/api/v1/locations/districts`);
@@ -2147,13 +2155,14 @@
         dSelect.value = "dist-nashik";
         mSelect.value = "dist-nashik";
         
-        onUserDistrictChange();
-        onModalDistrictChange();
+        await onUserDistrictChange(true);
+        await onModalDistrictChange();
       }
     } catch(e) { console.error(e); }
   }
 
-  async function onUserDistrictChange() {
+  async function onUserDistrictChange(skipWeatherFetch = false) {
+    activeGpsCoords = null;
     const distId = document.getElementById("userDistrictSelect").value;
     try {
       const res = await fetch(`${API_BASE}/api/v1/locations/talukas?district_id=${distId}`);
@@ -2164,12 +2173,13 @@
         if (data.data.talukas.length > 0) {
           tSelect.value = data.data.talukas.some(t => t.id === 'tal-malegaon') ? 'tal-malegaon' : data.data.talukas[0].id;
         }
-        await onUserTalukaChange();
+        await onUserTalukaChange(skipWeatherFetch);
       }
     } catch(e) { console.error(e); }
   }
 
-  async function onUserTalukaChange() {
+  async function onUserTalukaChange(skipWeatherFetch = false) {
+    activeGpsCoords = null;
     const talukaId = document.getElementById("userTalukaSelect").value;
     try {
       const res = await fetch(`${API_BASE}/api/v1/locations/villages?taluka_id=${talukaId}`);
@@ -2179,6 +2189,9 @@
         vSelect.innerHTML = data.data.villages.map(v => `<option value="${v.id}">${v.name} (${v.marathi_name})</option>`).join('');
         if (data.data.villages.length > 0) {
           vSelect.value = data.data.villages.some(v => v.id === 'vil-malegaon-camp') ? 'vil-malegaon-camp' : data.data.villages[0].id;
+        }
+        if (!skipWeatherFetch) {
+          await fetchMicroWeather();
         }
       }
     } catch(e) { console.error(e); }
@@ -2215,36 +2228,86 @@
     } catch(e) { console.error(e); }
   }
 
-  async function fetchMicroWeather() {
+  function cleanLocationOptionText(optText, fallback) {
+    if (!optText || optText.startsWith('Select ') || optText.startsWith('Loading ')) return fallback;
+    return optText.replace(/\s*[\(\[].*$/, '').trim() || fallback;
+  }
+
+  function fetchGpsWeather() {
+    if (!navigator.geolocation) {
+      alert("Your browser does not support GPS location. Please select your district and taluka manually.");
+      return;
+    }
+    document.getElementById("weatherLastUpdatedPill").innerText = "Locating GPS...";
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        activeGpsCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+        await fetchMicroWeather(true);
+      },
+      (err) => {
+        console.warn("GPS permission denied or unavailable:", err);
+        alert("Unable to read GPS location. Showing weather for selected taluka/village.");
+        activeGpsCoords = null;
+        fetchMicroWeather(false);
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
+
+  async function fetchMicroWeather(useGps = false) {
+    if (!useGps) {
+      activeGpsCoords = null;
+    }
+    const distId = document.getElementById("userDistrictSelect").value || "dist-nashik";
     const talukaId = document.getElementById("userTalukaSelect").value || "tal-malegaon";
     const villageId = document.getElementById("userVillageSelect").value;
 
     const dSelect = document.getElementById("userDistrictSelect");
-    const distName = dSelect.options[dSelect.selectedIndex]?.text.split(' ')[0] || "Nashik";
+    const distName = cleanLocationOptionText(dSelect.options[dSelect.selectedIndex]?.text, "Nashik");
     const tSelect = document.getElementById("userTalukaSelect");
-    const talukaName = tSelect.options[tSelect.selectedIndex]?.text.split(' ')[0] || "Malegaon";
+    const talukaName = cleanLocationOptionText(tSelect.options[tSelect.selectedIndex]?.text, "Malegaon");
     const vSelect = document.getElementById("userVillageSelect");
-    const villageName = vSelect.options[vSelect.selectedIndex]?.text.split(' ')[0] || talukaName;
+    const villageName = cleanLocationOptionText(vSelect.options[vSelect.selectedIndex]?.text, talukaName);
 
     try {
-      let url = `${API_BASE}/api/v1/weather?taluka_id=${talukaId}`;
-      if (villageId) url += `&village_id=${villageId}`;
+      let url = `${API_BASE}/api/v1/weather?taluka_id=${encodeURIComponent(talukaId)}&district_id=${encodeURIComponent(distId)}`;
+      if (villageId) url += `&village_id=${encodeURIComponent(villageId)}`;
+      if (activeGpsCoords) {
+        url += `&lat=${activeGpsCoords.lat.toFixed(4)}&lon=${activeGpsCoords.lon.toFixed(4)}`;
+      }
 
       const res = await fetch(url);
       const data = await res.json();
       if (data.success) {
         const w = data.data;
-        document.getElementById("displayLocationTitle").innerText = `${villageName}, ${talukaName}, ${distName}`;
-        document.getElementById("navLocationText").innerText = `${distName} > ${talukaName} > ${villageName}`;
-        document.getElementById("mobileNavLocationText").innerText = `${villageName}, ${talukaName}`;
+        const displayTitle = activeGpsCoords
+          ? `📍 Live GPS (${w.latitude}°N, ${w.longitude}°E)`
+          : `${villageName}, ${talukaName}, ${distName}`;
+        const shortLoc = activeGpsCoords
+          ? `GPS (${w.latitude}°N, ${w.longitude}°E)`
+          : `${villageName}, ${talukaName}`;
+
+        document.getElementById("displayLocationTitle").innerText = displayTitle;
+        document.getElementById("navLocationText").innerText = activeGpsCoords ? shortLoc : `${distName} > ${talukaName} > ${villageName}`;
+        document.getElementById("mobileNavLocationText").innerText = shortLoc;
         document.getElementById("weatherLastUpdatedPill").innerText = `Updated: ${w.last_updated_time}`;
+
+        const badgeTextEl = document.getElementById("weatherBadgeText");
+        const homeBadgeEl = document.getElementById("homeWeatherBadge");
+        if (w.is_live) {
+          if (badgeTextEl) badgeTextEl.innerText = `🟢 LIVE (${w.source || 'Open-Meteo'})`;
+          if (homeBadgeEl) homeBadgeEl.innerText = "🟢 LIVE REAL-TIME";
+        } else {
+          if (badgeTextEl) badgeTextEl.innerText = "🟡 CACHED ESTIMATE";
+          if (homeBadgeEl) homeBadgeEl.innerText = "🟡 ESTIMATED";
+        }
         
         document.getElementById("valTemp").innerText = `${w.temperature_celsius}°C`;
         document.getElementById("valHumidity").innerText = `${w.humidity_percent}%`;
         document.getElementById("valRain").innerText = `${w.rainfall_forecast_mm} mm`;
         document.getElementById("valWind").innerText = `${w.wind_speed_kmh} km/h`;
 
-        // DYNAMIC VISUAL GRAPHIC REPRESENTATIONS (SUN, CLOUDS, RAIN)
+        // DYNAMIC VISUAL GRAPHIC REPRESENTATIONS (SUN, NIGHT, CLOUDS, RAIN)
         const graphicBox = document.getElementById("weatherVisualGraphicBox");
         const graphicIcon = document.getElementById("weatherVisualGraphicIcon");
         const graphicLabel = document.getElementById("weatherVisualGraphicLabel");
@@ -2270,6 +2333,15 @@
             homeGraphicBox.className = "bg-slate-200 text-slate-900 p-2.5 rounded-xl";
             homeGraphicIcon.innerText = "cloud";
           }
+        } else if (w.weather_icon === "nights_stay") {
+          graphicBox.className = "bg-indigo-900 text-amber-200 p-4 rounded-2xl shadow-inner border border-indigo-700 flex flex-col items-center justify-center min-w-[90px] h-[90px]";
+          graphicIcon.innerText = "nights_stay";
+          graphicLabel.innerText = "CLEAR NIGHT";
+
+          if (homeGraphicBox) {
+            homeGraphicBox.className = "bg-indigo-100 text-indigo-900 p-2.5 rounded-xl";
+            homeGraphicIcon.innerText = "nights_stay";
+          }
         } else if (w.condition_type === "PARTLY_CLOUDY" || w.weather_icon === "partly_cloudy_day") {
           graphicBox.className = "bg-sky-200 text-sky-950 p-4 rounded-2xl shadow-inner border border-sky-300 flex flex-col items-center justify-center min-w-[90px] h-[90px]";
           graphicIcon.innerText = "partly_cloudy_day";
@@ -2294,7 +2366,7 @@
         document.getElementById("advisoryTextMr").innerText = w.spraying_safety_advisory_marathi;
         document.getElementById("advisoryTextEn").innerText = w.spraying_safety_advisory;
 
-        document.getElementById("homeWeatherLoc").innerText = `${villageName}, ${talukaName}`;
+        document.getElementById("homeWeatherLoc").innerText = shortLoc;
         document.getElementById("homeWeatherTemp").innerText = `${w.temperature_celsius}°C`;
         document.getElementById("homeWeatherRain").innerText = `${w.rainfall_forecast_mm} mm`;
         document.getElementById("homeWeatherAdvisory").innerText = w.spraying_safety_advisory_marathi;
@@ -3148,7 +3220,8 @@
     await loadRealtimeAgriNews();
     await loadGovtSchemes();
 
-    await fetchMicroWeather();
+    await fetchMicroWeather(false);
+    setInterval(() => fetchMicroWeather(!!activeGpsCoords), 5 * 60 * 1000);
   });
 </script>
 </body>

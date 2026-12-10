@@ -85,6 +85,20 @@ def test_mandi_prices_api():
 def test_weather_api():
     res = client.get("/api/v1/weather?taluka_id=tal-niphad")
     assert res.status_code == 200
+    data = res.json()["data"]
+    assert data["taluka_id"] == "tal-niphad"
+    assert isinstance(data["temperature_celsius"], (int, float))
+    assert isinstance(data["humidity_percent"], (int, float))
+    assert len(data["hourly_forecast"]) == 6
+    assert "last_updated_time" in data
+
+    res_pune = client.get("/api/v1/weather?taluka_id=tal-pune-city&district_id=dist-pune")
+    assert res_pune.status_code == 200
+    assert res_pune.json()["data"]["location_label"] == "Pune City"
+
+    res_gps = client.get("/api/v1/weather?lat=19.8347&lon=75.8816")
+    assert res_gps.status_code == 200
+    assert res_gps.json()["data"]["latitude"] == 19.8347
 
 def test_ai_pest_diagnosis():
     payload = {

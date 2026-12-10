@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 
 from app.utils.formatters import format_inr
 from app.utils.unit_converters import convert_land_to_acre
+from app.utils.weather_service import get_realtime_weather
 from app.data.mock_data import (
     DISTRICTS,
     TALUKAS,
@@ -627,270 +628,23 @@ def get_mandi_detail(mandi_name: str = "Lasalgaon APMC"):
 
 
 @app.get("/api/v1/weather")
-def get_weather(taluka_id: str = "tal-malegaon", village_id: Optional[str] = None):
-    weather_profiles = {
-        "tal-malegaon": {
-            "temp": 28.5,
-            "humidity": 64,
-            "rain": 0.0,
-            "wind": 12.0,
-            "condition_type": "SUNNY",
-            "weather_icon": "wb_sunny",
-            "title_mr": "☀️ लखलखते ऊन (Clear Sunny Day)",
-            "advisory_mr": "फवारणीस अत्यंत अनुकूल वातावरण (मालेगाव). तुम्ही कीटकनाशक किंवा औषध फवारणी करू शकता.",
-            "advisory_en": "SAFE TO SPRAY in Malegaon: Weather conditions are optimal for pesticide or organic spraying.",
-            "status_code": "SAFE",
-            "hourly": [
-                {"time": "06:00 AM", "icon": "wb_sunny", "temp": "23.0°C", "rain": "0.0 mm"},
-                {"time": "09:00 AM", "icon": "wb_sunny", "temp": "26.5°C", "rain": "0.0 mm"},
-                {"time": "12:00 PM", "icon": "partly_cloudy_day", "temp": "31.0°C", "rain": "0.0 mm"},
-                {"time": "03:00 PM", "icon": "wb_sunny", "temp": "34.5°C", "rain": "0.0 mm"},
-                {"time": "06:00 PM", "icon": "partly_cloudy_day", "temp": "29.0°C", "rain": "0.0 mm"},
-                {"time": "09:00 PM", "icon": "nights_stay", "temp": "25.0°C", "rain": "0.0 mm"}
-            ]
-        },
-        "tal-niphad": {
-            "temp": 26.0,
-            "humidity": 78,
-            "rain": 1.5,
-            "wind": 16.5,
-            "condition_type": "PARTLY_CLOUDY",
-            "weather_icon": "partly_cloudy_day",
-            "title_mr": "⛅ अंशतः ढगाळ (Partly Cloudy)",
-            "advisory_mr": "वारा मध्यम आहे (निफाड). फवारणी करताना वाऱ्याचा ताण ओळखून हळुवार फवारणी करा.",
-            "advisory_en": "MODERATE WIND & CLOUD in Niphad: Spray with caution during morning calm hours.",
-            "status_code": "WIND_CAUTION",
-            "hourly": [
-                {"time": "06:00 AM", "icon": "partly_cloudy_day", "temp": "22.0°C", "rain": "0.0 mm"},
-                {"time": "09:00 AM", "icon": "partly_cloudy_day", "temp": "25.0°C", "rain": "0.5 mm"},
-                {"time": "12:00 PM", "icon": "cloud", "temp": "28.0°C", "rain": "1.0 mm"},
-                {"time": "03:00 PM", "icon": "partly_cloudy_day", "temp": "29.5°C", "rain": "0.0 mm"},
-                {"time": "06:00 PM", "icon": "cloud", "temp": "26.5°C", "rain": "0.0 mm"},
-                {"time": "09:00 PM", "icon": "nights_stay", "temp": "24.0°C", "rain": "0.0 mm"}
-            ]
-        },
-        "tal-chandwad": {
-            "temp": 27.2,
-            "humidity": 70,
-            "rain": 0.0,
-            "wind": 14.0,
-            "condition_type": "SUNNY",
-            "weather_icon": "wb_sunny",
-            "title_mr": "☀️ लखलखते ऊन (Clear Sunny)",
-            "advisory_mr": "फवारणीस अनुकूल वातावरण (चांदवड). कांदा व इतर पिकांवर औषध फवारणी करू शकता.",
-            "advisory_en": "SAFE TO SPRAY in Chandwad: Optimal clear weather for farm spraying.",
-            "status_code": "SAFE",
-            "hourly": [
-                {"time": "06:00 AM", "icon": "wb_sunny", "temp": "22.5°C", "rain": "0.0 mm"},
-                {"time": "09:00 AM", "icon": "wb_sunny", "temp": "26.0°C", "rain": "0.0 mm"},
-                {"time": "12:00 PM", "icon": "wb_sunny", "temp": "30.5°C", "rain": "0.0 mm"},
-                {"time": "03:00 PM", "icon": "wb_sunny", "temp": "33.0°C", "rain": "0.0 mm"},
-                {"time": "06:00 PM", "icon": "partly_cloudy_day", "temp": "28.0°C", "rain": "0.0 mm"},
-                {"time": "09:00 PM", "icon": "nights_stay", "temp": "24.5°C", "rain": "0.0 mm"}
-            ]
-        },
-        "tal-nandgaon": {
-            "temp": 30.0,
-            "humidity": 60,
-            "rain": 0.0,
-            "wind": 11.0,
-            "condition_type": "SUNNY",
-            "weather_icon": "wb_sunny",
-            "title_mr": "☀️ ऊन व निरभ्र आकाश (Clear Sunny)",
-            "advisory_mr": "नांदगाव क्षेत्रात निरभ्र आकाश. फवारणी आणि सिंचनासाठी उत्तम हवामान.",
-            "advisory_en": "SAFE TO SPRAY in Nandgaon: Warm sunny weather, clear conditions.",
-            "status_code": "SAFE",
-            "hourly": [
-                {"time": "06:00 AM", "icon": "wb_sunny", "temp": "24.0°C", "rain": "0.0 mm"},
-                {"time": "09:00 AM", "icon": "wb_sunny", "temp": "28.0°C", "rain": "0.0 mm"},
-                {"time": "12:00 PM", "icon": "wb_sunny", "temp": "33.0°C", "rain": "0.0 mm"},
-                {"time": "03:00 PM", "icon": "wb_sunny", "temp": "35.5°C", "rain": "0.0 mm"},
-                {"time": "06:00 PM", "icon": "wb_sunny", "temp": "30.0°C", "rain": "0.0 mm"},
-                {"time": "09:00 PM", "icon": "nights_stay", "temp": "26.0°C", "rain": "0.0 mm"}
-            ]
-        },
-        "tal-jalna": {
-            "temp": 31.5,
-            "humidity": 55,
-            "rain": 0.0,
-            "wind": 14.0,
-            "condition_type": "SUNNY",
-            "weather_icon": "wb_sunny",
-            "title_mr": "☀️ लखलखते ऊन (Clear Sunny - Jalna)",
-            "advisory_mr": "जालना तालुक्यात कोरडे व उबदार हवामान. कपाशी, मोसंबी व सोयाबीनवर कीटकनाशक फवारणीसाठी अत्यंत अनुकूल वेळ.",
-            "advisory_en": "SAFE TO SPRAY in Jalna: Optimal dry, clear weather for Cotton, Mosambi, and Soybean spraying.",
-            "status_code": "SAFE",
-            "hourly": [
-                {"time": "06:00 AM", "icon": "wb_sunny", "temp": "24.5°C", "rain": "0.0 mm"},
-                {"time": "09:00 AM", "icon": "wb_sunny", "temp": "28.5°C", "rain": "0.0 mm"},
-                {"time": "12:00 PM", "icon": "wb_sunny", "temp": "33.0°C", "rain": "0.0 mm"},
-                {"time": "03:00 PM", "icon": "wb_sunny", "temp": "35.5°C", "rain": "0.0 mm"},
-                {"time": "06:00 PM", "icon": "partly_cloudy_day", "temp": "31.0°C", "rain": "0.0 mm"},
-                {"time": "09:00 PM", "icon": "nights_stay", "temp": "26.5°C", "rain": "0.0 mm"}
-            ]
-        },
-        "tal-bhokardan": {
-            "temp": 30.2,
-            "humidity": 58,
-            "rain": 0.0,
-            "wind": 13.0,
-            "condition_type": "SUNNY",
-            "weather_icon": "wb_sunny",
-            "title_mr": "☀️ ऊन व स्वच्छ हवा (Clear - Bhokardan)",
-            "advisory_mr": "भोकरदन भागात निरभ्र आकाश. मका, आले व मिरची पिकांवर औषध फवारणीसाठी पोषक हवामान.",
-            "advisory_en": "SAFE TO SPRAY in Bhokardan: Clear weather suitable for Maize, Ginger, and Chilli spray.",
-            "status_code": "SAFE",
-            "hourly": [
-                {"time": "06:00 AM", "icon": "wb_sunny", "temp": "23.5°C", "rain": "0.0 mm"},
-                {"time": "09:00 AM", "icon": "wb_sunny", "temp": "27.5°C", "rain": "0.0 mm"},
-                {"time": "12:00 PM", "icon": "wb_sunny", "temp": "32.0°C", "rain": "0.0 mm"},
-                {"time": "03:00 PM", "icon": "wb_sunny", "temp": "34.5°C", "rain": "0.0 mm"},
-                {"time": "06:00 PM", "icon": "partly_cloudy_day", "temp": "29.5°C", "rain": "0.0 mm"},
-                {"time": "09:00 PM", "icon": "nights_stay", "temp": "25.5°C", "rain": "0.0 mm"}
-            ]
-        },
-        "tal-jafrabad": {
-            "temp": 31.0,
-            "humidity": 56,
-            "rain": 0.0,
-            "wind": 12.5,
-            "condition_type": "SUNNY",
-            "weather_icon": "wb_sunny",
-            "title_mr": "☀️ लखलखते ऊन (Sunny - Jafrabad)",
-            "advisory_mr": "जाफ्राबाद परिसरात कोरडे हवामान. कपाशी व तूर पिकांवर फवारणीस उत्तम संधी.",
-            "advisory_en": "SAFE TO SPRAY in Jafrabad: Dry and sunny conditions, suitable for Cotton & Pigeon Pea sprays.",
-            "status_code": "SAFE",
-            "hourly": [
-                {"time": "06:00 AM", "icon": "wb_sunny", "temp": "24.0°C", "rain": "0.0 mm"},
-                {"time": "09:00 AM", "icon": "wb_sunny", "temp": "28.0°C", "rain": "0.0 mm"},
-                {"time": "12:00 PM", "icon": "wb_sunny", "temp": "32.5°C", "rain": "0.0 mm"},
-                {"time": "03:00 PM", "icon": "wb_sunny", "temp": "35.0°C", "rain": "0.0 mm"},
-                {"time": "06:00 PM", "icon": "wb_sunny", "temp": "30.0°C", "rain": "0.0 mm"},
-                {"time": "09:00 PM", "icon": "nights_stay", "temp": "26.0°C", "rain": "0.0 mm"}
-            ]
-        },
-        "tal-badnapur": {
-            "temp": 30.8,
-            "humidity": 57,
-            "rain": 0.0,
-            "wind": 13.5,
-            "condition_type": "SUNNY",
-            "weather_icon": "wb_sunny",
-            "title_mr": "☀️ मोसंबी पट्टा - ऊन (Sunny - Badnapur)",
-            "advisory_mr": "बदनापूर मोसंबी संशोधन केंद्र परिसरात स्वच्छ वातावरण. मोसंबी फळबागेवर सूक्ष्म अन्नद्रव्ये व बुरशीनाशक फवारणी करा.",
-            "advisory_en": "SAFE TO SPRAY in Badnapur: Sweet lime belt clear weather, ideal for micronutrient & fungicide sprays.",
-            "status_code": "SAFE",
-            "hourly": [
-                {"time": "06:00 AM", "icon": "wb_sunny", "temp": "24.0°C", "rain": "0.0 mm"},
-                {"time": "09:00 AM", "icon": "wb_sunny", "temp": "28.0°C", "rain": "0.0 mm"},
-                {"time": "12:00 PM", "icon": "wb_sunny", "temp": "32.5°C", "rain": "0.0 mm"},
-                {"time": "03:00 PM", "icon": "wb_sunny", "temp": "35.0°C", "rain": "0.0 mm"},
-                {"time": "06:00 PM", "icon": "partly_cloudy_day", "temp": "30.5°C", "rain": "0.0 mm"},
-                {"time": "09:00 PM", "icon": "nights_stay", "temp": "26.0°C", "rain": "0.0 mm"}
-            ]
-        },
-        "tal-ambad": {
-            "temp": 32.2,
-            "humidity": 52,
-            "rain": 0.0,
-            "wind": 14.5,
-            "condition_type": "SUNNY",
-            "weather_icon": "wb_sunny",
-            "title_mr": "☀️ गोदावरी पट्टा - ऊन (Sunny - Ambad)",
-            "advisory_mr": "अंबड गोदावरी खोरे भागात उबदार हवामान. कपाशीच्या बोंडावरील अळी नियंत्रणासाठी सकाळच्या वेळी फवारणी करा.",
-            "advisory_en": "SAFE TO SPRAY in Ambad: Warm Godavari basin conditions, spray during morning calm hours.",
-            "status_code": "SAFE",
-            "hourly": [
-                {"time": "06:00 AM", "icon": "wb_sunny", "temp": "25.0°C", "rain": "0.0 mm"},
-                {"time": "09:00 AM", "icon": "wb_sunny", "temp": "29.0°C", "rain": "0.0 mm"},
-                {"time": "12:00 PM", "icon": "wb_sunny", "temp": "33.5°C", "rain": "0.0 mm"},
-                {"time": "03:00 PM", "icon": "wb_sunny", "temp": "36.0°C", "rain": "0.0 mm"},
-                {"time": "06:00 PM", "icon": "wb_sunny", "temp": "31.5°C", "rain": "0.0 mm"},
-                {"time": "09:00 PM", "icon": "nights_stay", "temp": "27.0°C", "rain": "0.0 mm"}
-            ]
-        },
-        "tal-ghansawangi": {
-            "temp": 31.8,
-            "humidity": 54,
-            "rain": 0.0,
-            "wind": 13.0,
-            "condition_type": "SUNNY",
-            "weather_icon": "wb_sunny",
-            "title_mr": "☀️ ऊन व निरभ्र (Sunny - Ghansawangi)",
-            "advisory_mr": "घनसावंगी भागात निरभ्र वातावरण. ऊस व सोयाबीन पिकांना पाणी देणे व फवारणीसाठी योग्य स्थिती.",
-            "advisory_en": "SAFE TO SPRAY in Ghansawangi: Dry sunny weather, favorable for irrigation and foliar spray.",
-            "status_code": "SAFE",
-            "hourly": [
-                {"time": "06:00 AM", "icon": "wb_sunny", "temp": "24.5°C", "rain": "0.0 mm"},
-                {"time": "09:00 AM", "icon": "wb_sunny", "temp": "28.5°C", "rain": "0.0 mm"},
-                {"time": "12:00 PM", "icon": "wb_sunny", "temp": "33.0°C", "rain": "0.0 mm"},
-                {"time": "03:00 PM", "icon": "wb_sunny", "temp": "35.5°C", "rain": "0.0 mm"},
-                {"time": "06:00 PM", "icon": "partly_cloudy_day", "temp": "31.0°C", "rain": "0.0 mm"},
-                {"time": "09:00 PM", "icon": "nights_stay", "temp": "26.5°C", "rain": "0.0 mm"}
-            ]
-        },
-        "tal-partur": {
-            "temp": 31.5,
-            "humidity": 55,
-            "rain": 0.0,
-            "wind": 14.0,
-            "condition_type": "SUNNY",
-            "weather_icon": "wb_sunny",
-            "title_mr": "☀️ लखलखते ऊन (Sunny - Partur)",
-            "advisory_mr": "परतूर तालुक्यात कोरडे स्वच्छ हवामान. डाळिंब व कपाशी फवारणीस अनुकूल वातावरण.",
-            "advisory_en": "SAFE TO SPRAY in Partur: Favorable dry climate for Pomegranate and Cotton treatments.",
-            "status_code": "SAFE",
-            "hourly": [
-                {"time": "06:00 AM", "icon": "wb_sunny", "temp": "24.5°C", "rain": "0.0 mm"},
-                {"time": "09:00 AM", "icon": "wb_sunny", "temp": "28.5°C", "rain": "0.0 mm"},
-                {"time": "12:00 PM", "icon": "wb_sunny", "temp": "33.0°C", "rain": "0.0 mm"},
-                {"time": "03:00 PM", "icon": "wb_sunny", "temp": "35.5°C", "rain": "0.0 mm"},
-                {"time": "06:00 PM", "icon": "wb_sunny", "temp": "30.5°C", "rain": "0.0 mm"},
-                {"time": "09:00 PM", "icon": "nights_stay", "temp": "26.5°C", "rain": "0.0 mm"}
-            ]
-        },
-        "tal-mantha": {
-            "temp": 30.8,
-            "humidity": 58,
-            "rain": 0.0,
-            "wind": 12.0,
-            "condition_type": "SUNNY",
-            "weather_icon": "wb_sunny",
-            "title_mr": "☀️ ऊन व शांत हवा (Sunny - Mantha)",
-            "advisory_mr": "मंठा क्षेत्रात शांत व स्वच्छ हवामान. सोयाबीन शेंगा भरण्याच्या काळात आणि तूर पिकावर फवारणी करा.",
-            "advisory_en": "SAFE TO SPRAY in Mantha: Calm sunny weather, optimal for pod-stage Soybean and Tur sprays.",
-            "status_code": "SAFE",
-            "hourly": [
-                {"time": "06:00 AM", "icon": "wb_sunny", "temp": "24.0°C", "rain": "0.0 mm"},
-                {"time": "09:00 AM", "icon": "wb_sunny", "temp": "28.0°C", "rain": "0.0 mm"},
-                {"time": "12:00 PM", "icon": "wb_sunny", "temp": "32.5°C", "rain": "0.0 mm"},
-                {"time": "03:00 PM", "icon": "wb_sunny", "temp": "35.0°C", "rain": "0.0 mm"},
-                {"time": "06:00 PM", "icon": "partly_cloudy_day", "temp": "30.0°C", "rain": "0.0 mm"},
-                {"time": "09:00 PM", "icon": "nights_stay", "temp": "26.0°C", "rain": "0.0 mm"}
-            ]
-        }
-    }
-
-    prof = weather_profiles.get(taluka_id, weather_profiles["tal-malegaon"])
-
+def get_weather(
+    taluka_id: str = "tal-malegaon",
+    village_id: Optional[str] = None,
+    district_id: Optional[str] = None,
+    lat: Optional[float] = None,
+    lon: Optional[float] = None,
+):
+    weather_data = get_realtime_weather(
+        taluka_id=taluka_id,
+        village_id=village_id,
+        district_id=district_id,
+        lat=lat,
+        lon=lon,
+    )
     return {
         "success": True,
-        "data": {
-            "taluka_id": taluka_id,
-            "village_id": village_id,
-            "temperature_celsius": prof["temp"],
-            "humidity_percent": prof["humidity"],
-            "rainfall_forecast_mm": prof["rain"],
-            "wind_speed_kmh": prof["wind"],
-            "last_updated_time": "14 Aug 2026, 01:25 PM",
-            "condition_type": prof["condition_type"],
-            "weather_icon": prof["weather_icon"],
-            "condition_title_mr": prof["title_mr"],
-            "spraying_safety_advisory_marathi": prof["advisory_mr"],
-            "spraying_safety_advisory": prof["advisory_en"],
-            "status_code": prof["status_code"],
-            "hourly_forecast": prof["hourly"]
-        }
+        "data": weather_data,
     }
 
 
